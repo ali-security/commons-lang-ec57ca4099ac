@@ -25,7 +25,9 @@ import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import java.lang.reflect.Constructor;
+import java.lang.reflect.Method;
 import java.lang.reflect.Modifier;
+import java.security.SecureRandom;
 
 import org.junit.jupiter.api.Test;
 
@@ -286,5 +288,15 @@ public class RandomUtilsTest extends AbstractLangTest {
         for (int i = 0; i < n; i++) {
             assertNotEquals(endExclusive, RandomUtils.nextLong(startInclusive, endExclusive));
         }
+    }
+
+    /**
+     * Tests that the source of randomness of {@link RandomUtils} is cryptographically secure.
+     */
+    @Test
+    public void testRandomIsSecureRandom() throws ReflectiveOperationException {
+        final Method random = RandomUtils.class.getDeclaredMethod("random");
+        random.setAccessible(true);
+        assertTrue(random.invoke(null) instanceof SecureRandom, "RandomUtils.random() is not a SecureRandom");
     }
 }

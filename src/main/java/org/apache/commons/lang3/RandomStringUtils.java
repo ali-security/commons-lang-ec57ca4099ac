@@ -16,14 +16,16 @@
  */
 package org.apache.commons.lang3;
 
+import java.security.SecureRandom;
 import java.util.Random;
-import java.util.concurrent.ThreadLocalRandom;
 
 /**
  * Generates random {@link String}s.
  *
- * <p><b>Caveat: Instances of {@link Random}, upon which the implementation of this
- * class relies, are not cryptographically secure.</b></p>
+ * <p>The methods that do not take a {@link Random} argument use an internal
+ * {@link SecureRandom} instance, which is a cryptographically strong
+ * random number generator. The methods that take a {@link Random} argument use
+ * the supplied source of randomness, which may not be cryptographically secure.</p>
  *
  * <p>RandomStringUtils is intended for simple use cases. For more advanced
  * use cases consider using Apache Commons Text's
@@ -49,8 +51,23 @@ import java.util.concurrent.ThreadLocalRandom;
  */
 public class RandomStringUtils {
 
-    private static ThreadLocalRandom random() {
-        return ThreadLocalRandom.current();
+    /**
+     * Random object used by the methods that do not take a {@link Random} argument.
+     *
+     * <p>This is a {@link SecureRandom}, as a plain {@link Random} is not
+     * cryptographically secure and its output can be predicted.</p>
+     */
+    private static final SecureRandom RANDOM = new SecureRandom();
+
+    /**
+     * Gets the cryptographically secure source of randomness used by the
+     * methods of this class and of {@link RandomUtils} that do not take a
+     * {@link Random} argument.
+     *
+     * @return the shared {@link SecureRandom} instance.
+     */
+    static SecureRandom random() {
+        return RANDOM;
     }
 
     // Random
@@ -134,7 +151,7 @@ public class RandomStringUtils {
      * <p>This method has exactly the same semantics as
      * {@link #random(int,int,int,boolean,boolean,char[],Random)}, but
      * instead of using an externally supplied source of randomness, it uses
-     * the internal static {@link Random} instance.</p>
+     * the internal static {@link SecureRandom} instance.</p>
      *
      * @param count  the length of random string to create
      * @param start  the position in set of chars to start at

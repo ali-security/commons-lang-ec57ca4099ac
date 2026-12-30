@@ -16,13 +16,14 @@
  */
 package org.apache.commons.lang3;
 
+import java.security.SecureRandom;
 import java.util.Random;
-import java.util.concurrent.ThreadLocalRandom;
 
 /**
  * Utility library that supplements the standard {@link Random} class.
  *
- * <p>Caveat: Instances of {@link Random} are not cryptographically secure.</p>
+ * <p>The methods of this class use the {@link SecureRandom} instance of {@link RandomStringUtils},
+ * which is a cryptographically strong random number generator.</p>
  *
  * <p>Please note that the Apache Commons project provides a component
  * dedicated to pseudo-random number generation, namely
@@ -222,8 +223,8 @@ public class RandomUtils {
         return startInclusive + nextLong(endExclusive - startInclusive);
     }
 
-    private static ThreadLocalRandom random() {
-        return ThreadLocalRandom.current();
+    private static SecureRandom random() {
+        return RandomStringUtils.random();
     }
 
     /**

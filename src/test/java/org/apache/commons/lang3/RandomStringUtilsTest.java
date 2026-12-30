@@ -32,6 +32,7 @@ import java.lang.reflect.Constructor;
 import java.lang.reflect.Modifier;
 import java.nio.charset.Charset;
 import java.nio.charset.StandardCharsets;
+import java.security.SecureRandom;
 import java.util.Random;
 
 import org.junit.jupiter.api.Test;
@@ -540,5 +541,23 @@ public class RandomStringUtilsTest extends AbstractLangTest {
         final int c = result.codePointAt(0);
         assertTrue(c >= start && c < end, String.format("Character '%d' not in range [%d,%d).", c, start, end));
     }
-}
 
+    /**
+     * Tests that the methods that do not take a {@link Random} argument use a cryptographically secure source of
+     * randomness.
+     */
+    @Test
+    public void testRandomIsSecureRandom() {
+        assertTrue(RandomStringUtils.random() instanceof SecureRandom, "RandomStringUtils.random() is not a SecureRandom");
+    }
+
+    /**
+     * Tests that a caller-supplied {@link Random} still drives the output: the same seed gives the same string, and
+     * the value is the one this method produced before the other methods moved to a {@link SecureRandom}.
+     */
+    @Test
+    public void testRandomWithSeedIsStable() {
+        assertEquals("LxvGChW075tBpwSZy7eQ", RandomStringUtils.random(20, 0, 0, true, true, null, new Random(0)));
+        assertEquals(RandomStringUtils.random(20, 0, 0, true, true, null, new Random(7)), RandomStringUtils.random(20, 0, 0, true, true, null, new Random(7)));
+    }
+}
